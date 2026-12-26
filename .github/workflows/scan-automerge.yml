@@ -7,19 +7,18 @@
 # edit, LAST_SCAN matches the branch date and is newer than main, the events
 # list did not shrink more than 40%, and the data block parses.
 #
-# Trigger changed 2026-12-26 from pull_request_target to pull_request: since
-# 2026-12-02 GitHub blocks pull_request_target on public repositories, and every
-# run ended in startup_failure. The validator is still checked out from MAIN, so a
-# scan PR cannot loosen it. This workflow file now comes from the PR branch, which
-# only accounts with write access can push; fork PRs get a read-only token and are
-# skipped by the job's if. Nothing from the PR is executed: the validator reads
-# index.html with git and syntax-checks it with node --check. A PR that conflicts
-# with main does not start this workflow at all.
+# pull_request_target runs this file and the validator from MAIN, never from the
+# PR, so a PR cannot loosen its own gate. Nothing from the PR is executed: the
+# validator reads index.html with git and syntax-checks it with node --check.
+# KEEP pull_request_target. Since 2026-12-02 GitHub blocks it on public repos unless
+# an Actions policy allows it. This repo has that policy (Settings > Actions >
+# Policies, created 2026-12-19): it covers this file and allows pull_request_target
+# ONLY. Any other trigger here ends in startup_failure (tried 2026-12-26, PR #51).
 # A failed check leaves the PR open and fails this run, which GitHub emails.
 name: Weekly scan auto-merge
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, reopened, synchronize, ready_for_review]
     branches: [main]
 
